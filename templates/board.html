@@ -1,0 +1,24 @@
+<!-- 게시판 페이지 -->
+
+{% extends "base.html" %}
+
+{% block title %}게시판{% endblock %}
+
+{% block content %}
+<h2>게시판</h2>
+<table>
+    <thead>
+        <tr>
+            <th name="th_num" class="th_num">번호</th>
+            <th name="th_title" class="th_title">제목</th>
+            <th name="th_author" class="th_author">작성자</th>
+            <th name="th_clander" class="th_calendar">작성된 날짜</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colspan="3" class="loding">불러오는 중...</td>
+        </tr>
+    </tbody>
+</table>
+{% endblock %}

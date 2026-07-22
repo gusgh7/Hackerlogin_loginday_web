@@ -1,0 +1,27 @@
+<!-- 게시판 글 조회 -->
+
+{% extends "base.html" %}
+
+{% block title %}게시판{% endblock %}
+
+{% block content %}
+<article>
+    <h1 id="post_title" style="font-size: 1.6rem; font-weight: 900; margin-bottom: 14px;">불러오는 중...</h1>
+    <div style="display: flex;"></div>
+</article>
+
+<table>
+    <tbody>
+        <tr>
+            <th style="width: 120px;">이전글</th>
+            <td><span class="empty" style="padding:0;">이전글이 없습니다.</span></td>
+        </tr>
+        <tr>
+            <th style="width: 120px;">다음글</th>
+            <td><span class="empty" style="padding:0;">다음글이 없습니다.</span></td>
+        </tr>
+    </tbody>
+</table>
+
+{% endblock %}
+dsd

@@ -1,0 +1,17 @@
+<!-- 2차 인증 -->
+
+{% extends "base.html" %}
+
+{% block title %}2차 인증{% endblock %}
+
+{% block content %}
+
+<h1>2차 인증</h1>
+<p>이메일로 보낸 6자리 코드를 입력하세요.</p>
+<form method="post" action="/verify_otp">
+    <input type="text" name="otp" maxlength="6" placeholder="______" inputmode="numeric">
+    <span id="otp-timer">5:00</span>
+    <button type="submit">확인</button>
+</form>
+<a href="/resend_otp">코드 재전송</a>
+{% endblock %}

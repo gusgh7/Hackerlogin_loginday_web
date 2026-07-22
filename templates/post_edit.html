@@ -1,0 +1,18 @@
+<!-- 게시판 수정 -->
+
+{% extends "base.html" %}
+
+{% block title %}로그인{% endblock %}
+
+{% block content %}
+<form method="post" action="/post/{{ post.id }}/edit">
+    <label for="title">제목</label>
+    <input type="text" name="edit_title" class="edit_title" value="{{ post.title }}">
+
+    <label for="content">내용</label>
+    <textarea name="edit_content" class="edit_content">{{ post.content }}</textarea>
+    
+    <button type="submit">수정하기</button>
+</form>
+
+{% endblock %}

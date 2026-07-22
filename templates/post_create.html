@@ -1,0 +1,17 @@
+<!-- 게시글 작성 -->
+
+{% extends "base.html" %}
+
+{% block title %}게시판{% endblock %}
+
+{% block content %}
+<form method="post" action="/">
+    <label for="title">제목</label>
+    <input type="text" name="post_title" class="post_title">
+
+    <label for="content">내용</label>
+    <textarea name="post_content" id="" class="post_content"></textarea>
+    
+    <button type="submit">작성하기</button>
+</form>
+{% endblock %}

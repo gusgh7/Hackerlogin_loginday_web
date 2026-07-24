@@ -1,0 +1,27 @@
+# 환경변수 / 비밀값 (절대 커밋 금지)
+.env
+.env.*
+!.env.example
+
+# 파이썬 캐시 / 컴파일
+__pycache__/
+*.py[cod]
+
+# 가상환경
+venv/
+.venv/
+env/
+
+# 데이터베이스 (Flask instance 폴더 + SQLite 파일)
+instance/
+*.db
+*.sqlite3
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 로그
+*.log

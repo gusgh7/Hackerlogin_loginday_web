@@ -1,27 +1,61 @@
-<!-- 게시판 글 조회 -->
-
 {% extends "base.html" %}
 
-{% block title %}게시판{% endblock %}
+{% block title %}게시판 • {{ post.title }}{% endblock %}
 
 {% block content %}
-<article>
-    <h1 id="post_title" style="font-size: 1.6rem; font-weight: 900; margin-bottom: 14px;">불러오는 중...</h1>
-    <div style="display: flex;"></div>
+<article class="post-view">
+    <h1 id="post_title">{{ post.title }}</h1>
+
+    <div class="post-meta">
+        <span class="author">{{ post.author.username }}</span>
+        {% if post.created_at == post.updated_at %}
+            <span class="datetime">{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        {% else %}
+            <span class="tooltip-container">
+                {{ post.updated_at.strftime('%Y-%m-%d %H:%M') }} (수정됨)
+                <span class="tooltip-text">최초 작성일 : {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </span>
+        {% endif %}
+        <span class="views">조회 {{ post.views }}</span>
+    </div>
+
+    <div class="post-content">{{ post.content }}</div>
+
+    <div class="post-actions">
+        <a href="{{ url_for('main.index') }}" class="btn-link">목록</a>
+        {% if current_user and current_user.id == post.author_id %}
+        <a href="{{ url_for('main.post_edit', id=post.id) }}" class="btn-link">수정</a>
+        <form action="{{ url_for('main.post_delete', id=post.id) }}" method="post"
+              onsubmit="return confirm('정말 삭제하시겠습니까?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-danger">삭제</button>
+        </form>
+        {% endif %}
+    </div>
 </article>
 
-<table>
+<table class="nav-table">
     <tbody>
         <tr>
-            <th style="width: 120px;">이전글</th>
-            <td><span class="empty" style="padding:0;">이전글이 없습니다.</span></td>
+            <th>이전글</th>
+            <td>
+                {% if prev_post %}
+                    <a href="{{ url_for('main.post_view', id=prev_post.id) }}">{{ prev_post.title }}</a>
+                {% else %}
+                    <span class="empty">이전글이 없습니다.</span>
+                {% endif %}
+            </td>
         </tr>
         <tr>
-            <th style="width: 120px;">다음글</th>
-            <td><span class="empty" style="padding:0;">다음글이 없습니다.</span></td>
+            <th>다음글</th>
+            <td>
+                {% if next_post %}
+                    <a href="{{ url_for('main.post_view', id=next_post.id) }}">{{ next_post.title }}</a>
+                {% else %}
+                    <span class="empty">다음글이 없습니다.</span>
+                {% endif %}
+            </td>
         </tr>
     </tbody>
 </table>
-
 {% endblock %}
-dsd

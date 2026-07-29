@@ -1,24 +1,72 @@
-<!-- 게시판 페이지 -->
-
 {% extends "base.html" %}
 
 {% block title %}게시판{% endblock %}
 
 {% block content %}
-<h2>게시판</h2>
-<table>
+<div class="board-head">
+    <h1>게시판</h1>
+    {% if current_user %}
+    <a href="{{ url_for('main.post_write') }}" class="write-btn">글쓰기</a>
+    {% endif %}
+</div>
+
+<table class="board-table">
     <thead>
         <tr>
-            <th name="th_num" class="th_num">번호</th>
-            <th name="th_title" class="th_title">제목</th>
-            <th name="th_author" class="th_author">작성자</th>
-            <th name="th_clander" class="th_calendar">작성된 날짜</th>
+            <th class="th_id">번호</th>
+            <th class="th_title">제목</th>
+            <th class="th_author">작성자</th>
+            <th class="th_calendar">작성일</th>
+            <th class="th_views">조회수</th>
         </tr>
     </thead>
     <tbody>
+        {% for post in pagination.items %}
         <tr>
-            <td colspan="3" class="loding">불러오는 중...</td>
+            <td>{{ post.id }}</td>
+            <td class="col-title"><a href="{{ url_for('main.post_view', id=post.id) }}">{{ post.title }}</a></td>
+            <td>{{ post.author.username }}</td>
+            <td>{{ post.created_at.strftime('%m-%d') }}</td>
+            <td>{{ post.views }}</td>
         </tr>
+        {% endfor %}
+        {% if not pagination.items %}
+        <tr><td colspan="5" class="empty-row">등록된 글이 없습니다.</td></tr>
+        {% endif %}
     </tbody>
 </table>
+
+<nav class="paginate">
+    {% if pagination.has_prev %}
+    <a href="{{ url_for('main.index', page=pagination.prev_num, q=request.args.get('q'), type=request.args.get('type')) }}">이전</a>
+    {% endif %}
+
+    {% for p in pagination.iter_pages() %}
+        {% if p %}
+            {% if p == pagination.page %}
+                <strong class="current">{{ p }}</strong>
+            {% else %}
+                <a href="{{ url_for('main.index', page=p, q=request.args.get('q'), type=request.args.get('type')) }}">{{ p }}</a>
+            {% endif %}
+        {% else %}
+            <span class="ellipsis">...</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+    <a href="{{ url_for('main.index', page=pagination.next_num, q=request.args.get('q'), type=request.args.get('type')) }}">다음</a>
+    {% endif %}
+</nav>
+
+<form action="{{ url_for('main.index') }}" method="get" class="search_form">
+    <label for="search_type" class="sr-only">검색 조건</label>
+    <select name="type" id="search_type">
+        <option value="title" {% if request.args.get('type') == 'title' %}selected{% endif %}>제목</option>
+        <option value="content" {% if request.args.get('type') == 'content' %}selected{% endif %}>내용</option>
+        <option value="author" {% if request.args.get('type') == 'author' %}selected{% endif %}>작성자</option>
+    </select>
+    <label for="search_q" class="sr-only">검색어</label>
+    <input type="text" name="q" id="search_q" value="{{ request.args.get('q', '') }}" placeholder="검색어를 입력하세요">
+    <button type="submit">검색</button>
+</form>
 {% endblock %}

@@ -273,7 +273,7 @@ textarea {
     text-align: center;
 }
 
-.content > form {
+.auth-form {
     max-width: var(--card-w);
     margin: 0 auto;
     padding: 6px 26px 26px;
@@ -282,7 +282,7 @@ textarea {
     border-radius: 10px;
 }
 
-.content > form > button[type="submit"] {
+.auth-form > button[type="submit"] {
     width: 100%;
     height: 42px;
     margin-top: 22px;
@@ -314,22 +314,20 @@ textarea {
     color: var(--danger);
 }
 
-.content > .resend-form {
+.resend-form {
     max-width: var(--card-w);
     margin: 10px auto 0;
-    padding: 0;
-    background: none;
-    border: none;
 }
 
-.content > .resend-form button {
+.resend-form button {
     width: 100%;
 }
 
-.content > .post-form {
-    max-width: none;
-    margin: 0;
+.post-form {
     padding: 4px 24px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .form-actions {
@@ -387,7 +385,7 @@ textarea {
 }
 
 .board-table .empty-row {
-    padding: 56px 10px;
+    padding: 44px 10px;
     font-size: 0.92rem;
     color: var(--text-mute);
     white-space: normal;
@@ -439,32 +437,28 @@ textarea {
     color: var(--text-mute);
 }
 
-.content > .search_form {
+.search_form {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    max-width: none;
-    margin: 26px 0 0;
-    padding: 0;
-    background: none;
-    border: none;
+    margin-top: 26px;
 }
 
-.content > .search_form select {
-    width: 104px;
+.search_form select {
+    flex: 0 0 108px;
+    width: 108px;
+}
+
+.search_form input[type="text"] {
+    flex: 0 1 300px;
+    width: auto;
+    min-width: 0;
+}
+
+.search_form button {
     flex: 0 0 auto;
-}
-
-.content > .search_form input[type="text"] {
-    width: 100%;
-    max-width: 280px;
-    flex: 0 1 280px;
-}
-
-.content > .search_form button {
-    flex: 0 0 auto;
-    padding: 0 20px;
+    padding: 0 22px;
 }
 
 .post-view {
@@ -622,8 +616,8 @@ textarea {
     .auth-title,
     .form-desc,
     .msg-error,
-    .content > form,
-    .content > .resend-form {
+    .auth-form,
+    .resend-form {
         max-width: none;
     }
 
@@ -641,16 +635,17 @@ textarea {
     .th_author { width: 92px; }
     .th_calendar { width: 76px; }
 
-    .content > .search_form {
-        flex-wrap: wrap;
+    .search_form select {
+        flex: 0 0 92px;
+        width: 92px;
     }
 
-    .content > .search_form select {
-        width: 90px;
+    .search_form input[type="text"] {
+        flex: 1 1 auto;
     }
 
-    .content > .search_form input[type="text"] {
-        flex: 1 1 140px;
+    .search_form button {
+        padding: 0 16px;
     }
 
     .post-view {

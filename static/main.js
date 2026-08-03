@@ -26,3 +26,14 @@ if (timerEl) {
         }, 1000);
     }
 }
+
+document.querySelectorAll(".pw-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.classList.toggle("on", !showing);
+        btn.setAttribute("aria-label", showing ? "비밀번호 표시" : "비밀번호 숨기기");
+    });
+});

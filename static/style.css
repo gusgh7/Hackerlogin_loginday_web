@@ -301,6 +301,70 @@ textarea {
     font-weight: 600;
 }
 
+.pw-wrap {
+    position: relative;
+}
+
+.pw-wrap input {
+    padding-right: 42px;
+}
+
+.pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--text-mute);
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+}
+
+.pw-toggle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.pw-toggle .ico-eye-off {
+    display: none;
+}
+
+.pw-toggle.on .ico-eye {
+    display: none;
+}
+
+.pw-toggle.on .ico-eye-off {
+    display: block;
+}
+
+.pw-toggle:hover:not(:disabled) {
+    color: var(--main);
+    background: var(--main-soft);
+}
+
+.pw-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(47, 111, 208, 0.35);
+}
+
+.pw-match {
+    min-height: 1.25em;
+    margin-top: 5px;
+    font-size: 0.81rem;
+}
+
+.pw-match.ok {
+    color: #1d7a4d;
+}
+
+.pw-match.no {
+    color: var(--danger);
+}
+
 #otp-timer {
     display: block;
     margin-top: 8px;

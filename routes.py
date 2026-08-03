@@ -45,7 +45,9 @@ def post_write():
             return render_template('post_create.html', msg="제목은 200자 이내로 입력해주세요.", title=title, content=content)
 
 
-        post = Post(title=title, content=content, author_id=user_id)
+        now = datetime.now(timezone.utc)
+        post = Post(title=title, content=content, author_id=user_id,
+                    created_at=now, updated_at=now)
         db.session.add(post)
         db.session.commit()
         return redirect(url_for('main.index'))
@@ -90,6 +92,7 @@ def post_edit(id):
 
         post.title = edited_title
         post.content = edited_content
+        post.updated_at = datetime.now(timezone.utc)
         db.session.commit()
 
         return redirect(url_for('main.index'))

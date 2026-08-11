@@ -11,7 +11,7 @@
 
 | 기능 | 설명 |
 |------|------|
-| 회원가입 | 아이디·이메일 중복 검사, 비밀번호 확인, pbkdf2:sha256 해싱 저장 |
+| 회원가입 | 아이디·이메일 중복 검사, 비밀번호 확인, scrypt 해싱 저장 |
 | 로그인 | 1차 인증 후 2차 인증 대기 상태로 전환 |
 | 2차 인증 | 이메일로 발송되는 6자리 OTP, 5분 유효, 남은 시간 실시간 표시 |
 | 게시글 목록 | 최신순 정렬, 10개씩 페이징 |
@@ -171,8 +171,8 @@ python -c "import secrets; print(secrets.token_hex(32))"
 | SQL Injection | 모든 DB 접근에 SQLAlchemy ORM 사용, 문자열 연결 쿼리 없음 |
 | XSS | Jinja2 자동 이스케이프, `\|safe` 필터 미사용 |
 | CSRF | Flask-WTF `CSRFProtect`, 모든 POST 폼에 토큰 삽입 |
-| 비밀번호 | pbkdf2:sha256 해싱 저장, 평문 미보관 |
-| 세션 | HttpOnly, SameSite=Lax, 30분 만료, 로그인 시 세션 재생성 |
+| 비밀번호 | scrypt(N=32768, r=8, p=1) 해싱 저장, 평문 미보관 |
+| 세션 | HttpOnly, Secure(HTTPS 배포 시), SameSite=Lax, 30분 만료, 로그인 시 세션 재생성 |
 | 권한 | `@login_required` + 작성자 ID 대조 후 403 응답 |
 | 2차 인증 | 이메일 OTP 6자리, 세션에 해시로만 저장 |
 | 무차별 대입 | OTP 입력 5회 / 재전송 5회 제한 |

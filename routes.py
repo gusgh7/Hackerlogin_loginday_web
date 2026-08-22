@@ -171,62 +171,69 @@ def login():
 
 @bp.route("/login/otp", methods=["GET", "POST"])
 def verify_otp():
-    uid = session.get('pending_user_id')
-    
-    if uid is None:
+    challenge = _load_challenge()
+
+    if challenge is None:
+        session.clear()
         return redirect(url_for('main.login'))
 
     if request.method == 'POST':
-        attempts = session.get('otp_attempts', 0)
-        if attempts >= 5:
+        if challenge.attempts >= 5:
+            db.session.delete(challenge)
+            db.session.commit()
             session.clear()
             flash("인증 시도 횟수를 초과했습니다. 다시 로그인해 주세요.")
             return redirect(url_for('main.login'))
 
-        code = request.form.get('otp', '')
-        remaining = int(session.get('otp_expires', 0) - datetime.now(timezone.utc).timestamp())
+        remaining = int(challenge.expires_at - datetime.now(timezone.utc).timestamp())
 
         if remaining <= 0:
             return render_template("verify_otp.html", expired=True, remaining=0,
                                    msg="인증 시간이 만료되었습니다. 새 코드를 받아주세요.")
 
-        if not check_password_hash(session.get('otp_hash', ''), code):
-            session['otp_attempts'] = attempts + 1
-            return render_template("verify_otp.html", remaining=remaining, msg=f"인증번호가 올바르지 않습니다. ({attempts + 1}/5)")
+        code = request.form.get('otp', '')
+        if not check_password_hash(challenge.code_hash, code):
+            challenge.attempts += 1
+            db.session.commit()
+            return render_template("verify_otp.html", remaining=remaining, msg=f"인증번호가 올바르지 않습니다. ({challenge.attempts}/5)")
 
-        session.pop('pending_user_id')
-        session.pop('otp_expires', None)
-        session.pop('otp_hash', None)
-        session.pop('otp_send_count', None)
-        session.pop('otp_attempts', None)
+        uid = challenge.user_id
+        db.session.delete(challenge)
+        db.session.commit()
+
+        session.clear()
         session.permanent = True
         session['user_id'] = uid
         return redirect(url_for('main.index'))
 
     if request.method == 'GET':
-        remaining = int(session.get('otp_expires', 0) - datetime.now(timezone.utc).timestamp())
+        remaining = int(challenge.expires_at - datetime.now(timezone.utc).timestamp())
         return render_template("verify_otp.html", remaining=max(0, remaining))
 
 @bp.route("/resend_otp", methods=["POST"])
 def resend_otp():
     if request.method == "POST":
-        user_id = session.get('pending_user_id')
-        if user_id is None:
-            return redirect(url_for('main.index'))
+        challenge = _load_challenge()
+        if challenge is None:
+            session.clear()
+            return redirect(url_for('main.login'))
 
-        count = session.get('otp_send_count', 0)
-        if count >= 5:
+        if challenge.send_count >= 5:
+            db.session.delete(challenge)
+            db.session.commit()
             session.clear()
             flash("인증 횟수를 초과했습니다. 다시 로그인해 주세요.")
             return redirect(url_for('main.login'))
 
-        user = db.session.get(User, user_id)
+        user = db.session.get(User, challenge.user_id)
         code = generate_otp()
-        session['otp_hash'] = generate_password_hash(code)
-        session['otp_expires'] = (datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp()
+        challenge.code_hash = generate_password_hash(code)
+        challenge.expires_at = (datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp()
+        challenge.send_count += 1
+        db.session.commit()
+
         send_otp(user.email, code)
-        session['otp_send_count'] = count + 1
-        flash(f'인증번호를 다시보냈습니다. ({count+1}/5)')
+        flash(f'인증번호를 다시보냈습니다. ({challenge.send_count}/5)')
         return redirect(url_for('main.verify_otp'))
         
 

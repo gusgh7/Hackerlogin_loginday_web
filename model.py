@@ -27,3 +27,12 @@ class Post(db.Model):
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     views = db.Column(db.Integer, default=0)
     author = db.relationship("User", backref="posts")
+
+class OtpChallenge(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    code_hash = db.Column(db.String(255), nullable=False)
+    expires_at = db.Column(db.Float, nullable=False)
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+    send_count = db.Column(db.Integer, default=0, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

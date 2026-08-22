@@ -1,10 +1,20 @@
 """ route Fn"""
 from flask import Blueprint, render_template, redirect, request, url_for, session, flash, abort
-from model import db, User, Post, generate_password_hash, check_password_hash
+from model import db, User, Post, OtpChallenge, generate_password_hash, check_password_hash
 from datetime import datetime, timedelta, timezone
 from utils import generate_otp, send_otp, login_required
 
 bp = Blueprint("main", __name__)
+
+def _load_challenge():
+    uid = session.get('pending_user_id')
+    cid = session.get('challenge_id')
+    if not uid or not cid:
+        return None
+    challenge = db.session.get(OtpChallenge, cid)
+    if challenge is None or challenge.user_id != uid:
+        return None
+    return challenge
 
 @bp.app_context_processor
 def inject_user():
@@ -135,13 +145,20 @@ def login():
                 return redirect(url_for('main.login'))
             else:
                 session.clear()
-                session['pending_user_id'] = user.id
+                OtpChallenge.query.filter_by(user_id=user.id).delete()
+
                 code = generate_otp()
-                session['otp_hash'] = generate_password_hash(code)
-                session['otp_expires'] = (datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp()
+                challenge = OtpChallenge(
+                    user_id=user.id,
+                    code_hash=generate_password_hash(code),
+                    expires_at=(datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp(),
+                )
+                db.session.add(challenge)
+                db.session.commit()
+
+                session['pending_user_id'] = user.id
+                session['challenge_id'] = challenge.id
                 send_otp(user.email, code) # 이메일 전송
-                session['otp_send_count'] = 0
-                session['otp_attempts'] = 0
                 return redirect(url_for('main.verify_otp'))
             
         except Exception as e:
